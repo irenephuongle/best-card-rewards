@@ -12,7 +12,7 @@ def parse(html, issuer):
     if issuer=='flex':
         start=re.search(r'Maximize your spend with\s*rotating',text,re.I)
         if not start: raise ValueError('Missing Chase calendar')
-        text=text[start.end():].split('Cash Back Rewards & Benefits')[0].split('QUARTERLY CALENDAR')[0]
+        text=text[start.end():].split('Cash Back Rewards & Benefits')[0]
     else:
         text=' '.join(h.get_text(' ',strip=True) for h in soup.find_all(['h2','h3']))
     dates=list(re.finditer(MONTHS,text,re.I)); out={}
@@ -36,19 +36,52 @@ def parse(html, issuer):
     if not out: raise ValueError('No published categories parsed')
     return out
 
+def extract(issuer,url):
+    import time
+    errors=[]
+    for attempt in range(2):
+        try:
+            r=requests.get(url,timeout=30)
+            r.raise_for_status()
+            return parse(r.text,issuer)
+        except Exception as e:
+            errors.append(str(e))
+            time.sleep(2)
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser=p.chromium.launch()
+            page=browser.new_page()
+            page.goto(url,wait_until='domcontentloaded',timeout=60000)
+            page.wait_for_timeout(5000)
+            result=parse(page.content(),issuer)
+            browser.close()
+            return result
+    except Exception as e:
+        errors.append(str(e))
+    raise ValueError(' | '.join(errors))
+
 def main():
     p=pathlib.Path(__file__).with_name('rewards.json')
     data=json.loads(p.read_text())
     today=datetime.date.today()
     current=today.year*4+(today.month-1)//3
+    status=data.setdefault('status',{})
+    failed=False
     for issuer,url in URLS.items():
-        r=requests.get(url,timeout=30,headers={'User-Agent':'BestCardRewards/1.0 (public calendar reader)'})
-        r.raise_for_status()
-        parsed=parse(r.text,issuer)
-        if not any(int(k[:4])*4+int(k[-1])-1>=current for k in parsed): raise ValueError('No current or future quarter')
-        data['rotations'][issuer].update(parsed)
-    data['verified_on']=today.isoformat()
+        try:
+            parsed=extract(issuer,url)
+            if not any(int(k[:4])*4+int(k[-1])-1>=current for k in parsed):
+                raise ValueError('No current or future quarter')
+            data['rotations'][issuer].update(parsed)
+            status[issuer]={'checked_on':today.isoformat(),'verified_on':today.isoformat(),'ok':True}
+        except Exception as e:
+            print(f'{issuer}: {e}',flush=True)
+            status[issuer]={**status.get(issuer,{}),'checked_on':today.isoformat(),'ok':False}
+            failed=True
+    if not failed: data['verified_on']=today.isoformat()
     tmp=p.with_suffix('.tmp')
     tmp.write_text(json.dumps(data,indent=2)+'\n')
     tmp.replace(p)
+    if failed: raise SystemExit(1)
 if __name__=='__main__': main()
