@@ -1,0 +1,11 @@
+{
+  "rotations": {
+    "flex": {},
+    "discover": {}
+  },
+  "sources": {
+    "flex": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
+    "discover": "https://www.discover.com/credit-cards/cash-back/cashback-calendar.html"
+  },
+  "verified_on": null
+}
