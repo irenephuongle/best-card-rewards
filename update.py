@@ -24,6 +24,7 @@ def parse(html, issuer):
         chunk=re.sub(r'\b(?:Jan|Apr|Jul|Oct)\s*\([^)]*\)\s*[-–]\s*(?:Mar|Jun|Sep|Dec)\s*\([^)]*\)','',chunk,flags=re.I)
         chunk=re.sub(r'\(excluding Walmart.*?Target[^)]*\)', '', chunk, flags=re.I|re.S)
         chunk=re.sub(r'[®™℠*]', '', chunk).strip().lower()
+        chunk=re.sub(r'^(?:jan\s*[-–—]\s*mar|apr\s*[-–—]\s*jun|jul\s*[-–—]\s*sep|oct\s*[-–—]\s*dec)\b\s*', '', chunk)
         if 'coming soon' in chunk: continue
         pattern='|'.join(re.escape(a) for a in sorted(ALIASES,key=len,reverse=True))
         found=list(re.finditer(r'\b(?:'+pattern+r')\b',chunk))
