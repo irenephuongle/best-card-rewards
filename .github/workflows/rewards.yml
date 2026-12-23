@@ -21,8 +21,12 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m unittest -v
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
       - run: python update.py
-      - run: |
+        id: extract
+      - if: ${{ always() && steps.extract.outcome != 'skipped' && steps.extract.outcome != '' }}
+        run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add rewards.json
