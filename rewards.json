@@ -1,11 +1,38 @@
 {
   "rotations": {
-    "flex": {},
+    "flex": {
+      "2026-Q4": [
+        "american red cross",
+        "dining",
+        "groceries"
+      ],
+      "2027-Q1": [
+        "groceries",
+        "streaming"
+      ],
+      "2027-Q2": [
+        "ev charging",
+        "gas",
+        "live entertainment",
+        "public transit"
+      ]
+    },
     "discover": {}
   },
   "sources": {
     "flex": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
     "discover": "https://www.discover.com/credit-cards/cash-back/cashback-calendar.html"
   },
-  "verified_on": null
+  "verified_on": null,
+  "status": {
+    "flex": {
+      "checked_on": "2026-12-23",
+      "verified_on": "2026-12-23",
+      "ok": true
+    },
+    "discover": {
+      "checked_on": "2026-12-23",
+      "ok": false
+    }
+  }
 }
