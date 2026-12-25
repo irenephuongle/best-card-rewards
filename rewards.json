@@ -37,13 +37,13 @@
   "verified_on": "2026-12-24",
   "status": {
     "flex": {
-      "checked_on": "2026-12-24",
+      "checked_on": "2026-12-25",
       "verified_on": "2026-12-24",
-      "ok": true
+      "ok": false
     },
     "discover": {
-      "checked_on": "2026-12-24",
-      "verified_on": "2026-12-24",
+      "checked_on": "2026-12-25",
+      "verified_on": "2026-12-25",
       "ok": true
     }
   }
